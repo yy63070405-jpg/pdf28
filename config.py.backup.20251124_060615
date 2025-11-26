@@ -1,0 +1,95 @@
+"""
+PDF Converter Flask - Configuration
+"""
+import os
+from datetime import timedelta
+
+class Config:
+    """Base configuration"""
+    
+    # Secret Key
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'pdf28-secret-key-change-this-in-production-2024'
+    
+    # Database - SQLite (简单轻量,适合中小型网站)
+    # 如果需要 MySQL,请安装: pip install pymysql cryptography
+    # 然后取消下面 MySQL 配置的注释
+    
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
+        'sqlite:///' + os.path.join(os.path.abspath(os.path.dirname(__file__)), 'pdf28.db')
+    
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    # MySQL 配置(需要时启用)
+    # MYSQL_USER = os.environ.get('MYSQL_USER') or 'root'
+    # MYSQL_PASSWORD = os.environ.get('MYSQL_PASSWORD') or ''
+    # MYSQL_HOST = os.environ.get('MYSQL_HOST') or 'localhost'
+    # MYSQL_PORT = os.environ.get('MYSQL_PORT') or '3306'
+    # MYSQL_DATABASE = os.environ.get('MYSQL_DATABASE') or 'pdf28'
+    # 
+    # SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
+    #     f'mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4'
+    # 
+    # SQLALCHEMY_ENGINE_OPTIONS = {
+    #     'pool_size': 10,
+    #     'pool_recycle': 3600,
+    #     'pool_pre_ping': True,
+    #     'max_overflow': 20
+    # }
+    
+    # Upload Settings
+    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+    OUTPUT_FOLDER = os.path.join(BASE_DIR, 'output')
+    MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
+    ALLOWED_EXTENSIONS = {'pdf', 'docx', 'doc', 'xlsx', 'xls', 'png', 'jpg', 'jpeg'}
+    
+    # File Retention
+    FILE_RETENTION_MINUTES = 30
+    
+    # Session
+    PERMANENT_SESSION_LIFETIME = timedelta(days=7)
+    
+    # Pagination
+    ITEMS_PER_PAGE = 20
+    
+    # Guest Limits (免费无限制)
+    GUEST_DAILY_LIMIT = 999999  # 无限制
+    VIP_DAILY_LIMIT = 999999    # 无限制
+    
+    # App Settings
+    APP_NAME = 'PDF Converter Online'
+    APP_VERSION = '1.0.0'
+    
+    @staticmethod
+    def init_app(app):
+        """Initialize app with config"""
+        # Create upload folders
+        os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
+        os.makedirs(Config.OUTPUT_FOLDER, exist_ok=True)
+
+
+class DevelopmentConfig(Config):
+    """Development configuration"""
+    DEBUG = True
+
+
+class ProductionConfig(Config):
+    """Production configuration"""
+    DEBUG = False
+    
+    # 反向代理配置
+    # 注意: 不设置 SERVER_NAME,让 Flask 从 Nginx 的 Host 头中获取域名
+    # 这样可以避免域名严格匹配问题
+    
+    # 强制使用 http 协议(如果有 SSL 证书可改为 https)
+    PREFERRED_URL_SCHEME = 'http'
+    
+    # 应用根路径
+    APPLICATION_ROOT = '/'
+
+
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'default': DevelopmentConfig
+}
